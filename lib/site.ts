@@ -6,7 +6,7 @@ function resolveUrl() {
 
 export const siteUrl = resolveUrl()
 
-export const repoUrl = "https://github.com/Surya96t/spotcheck-ui"
+export const repoUrl = "https://github.com/MihiraStudios/spotcheck-ui"
 
 export function registryItemUrl(name: string) {
   return `${siteUrl}/r/${name}.json`

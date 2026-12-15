@@ -127,8 +127,8 @@ short demos on [YouTube](https://www.youtube.com/@spotcheckui).
 
 ## Found a bug or have an idea?
 
-[Open an issue](https://github.com/Surya96t/spotcheck-ui/issues) for bugs, especially on phones and
-Safari. Questions and ideas go in [Discussions](https://github.com/Surya96t/spotcheck-ui/discussions).
+[Open an issue](https://github.com/MihiraStudios/spotcheck-ui/issues) for bugs, especially on phones and
+Safari. Questions and ideas go in [Discussions](https://github.com/MihiraStudios/spotcheck-ui/discussions).
 
 ## Working on the site
 

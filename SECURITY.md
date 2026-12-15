@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Please don't open a public issue for a security problem. Report it privately instead:
-[open a private report](https://github.com/Surya96t/spotcheck-ui/security/advisories/new) from this
+[open a private report](https://github.com/MihiraStudios/spotcheck-ui/security/advisories/new) from this
 repository's **Security** tab. Only the maintainer can see it.
 
 Include what you found, where (a component, the site, or the registry files under

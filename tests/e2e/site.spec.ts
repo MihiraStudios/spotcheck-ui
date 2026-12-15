@@ -125,8 +125,8 @@ test.describe("site structure", () => {
   test("support links to the repo's issues and discussions", async ({ page }) => {
     await page.goto("/support")
     const main = page.getByRole("main")
-    await expect(main.getByRole("link", { name: /Report a bug/ })).toHaveAttribute("href", "https://github.com/Surya96t/spotcheck-ui/issues")
-    await expect(main.getByRole("link", { name: /Ask a question/ })).toHaveAttribute("href", "https://github.com/Surya96t/spotcheck-ui/discussions")
+    await expect(main.getByRole("link", { name: /Report a bug/ })).toHaveAttribute("href", "https://github.com/MihiraStudios/spotcheck-ui/issues")
+    await expect(main.getByRole("link", { name: /Ask a question/ })).toHaveAttribute("href", "https://github.com/MihiraStudios/spotcheck-ui/discussions")
     await expect(main.getByText("Opens at launch")).toHaveCount(0)
   })
 
