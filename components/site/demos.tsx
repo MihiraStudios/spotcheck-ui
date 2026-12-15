@@ -246,6 +246,9 @@ const DEMOS = {
   "chart": dynamic(
     () => import("@/registry/spotcheck/examples/chart-demo").then((module) => module.ChartDemo),
   ),
+  "ping-dot": dynamic(
+    () => import("@/registry/spotcheck/examples/ping-dot-demo").then((module) => module.PingDotDemo),
+  ),
 }
 
 export function Demo({ slug }: { slug: string }) {

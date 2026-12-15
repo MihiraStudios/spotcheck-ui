@@ -1,0 +1,23 @@
+---
+title: Ping Dot
+description: "A small status dot that pings while a job is live."
+group: core
+subgroup: feedback
+order: 99
+engine: CSS
+keyboard: []
+reducedMotion: "The ring doesn't show; the dot and its label stay."
+kind: general
+released: "2026-12-15"
+---
+
+## Usage
+
+```tsx
+import { PingDot } from "@/components/spotcheck/ping-dot"
+
+<PingDot label="Eval run 418 · grading" live />
+<PingDot label="Deploy · healthy" tone="ok" />
+```
+
+Example part for the README and for testing `pnpm preview _example`. Never released: folders starting with `_` are skipped.

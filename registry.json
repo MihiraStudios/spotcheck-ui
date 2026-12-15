@@ -1766,6 +1766,25 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "ping-dot",
+      "type": "registry:component",
+      "title": "Ping Dot",
+      "description": "A small status dot that pings while a job is live.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "{{REGISTRY_URL}}/r/spotcheck-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/spotcheck/components/spotcheck/ping-dot.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

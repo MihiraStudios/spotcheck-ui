@@ -2,6 +2,17 @@
   "$comment": "One entry per release, newest first. The release job in the private repo adds entries; hand edits are fine for notes and updates.",
   "entries": [
     {
+      "date": "2026-12-15",
+      "title": "Ping Dot",
+      "summary": "A small status dot that pings while a job is live.",
+      "items": [
+        {
+          "slug": "ping-dot",
+          "change": "new"
+        }
+      ]
+    },
+    {
       "date": "2026-12-06",
       "title": "19 core components",
       "summary": "Everyday parts other kits ship, cut in Spotcheck's style: alert, card, accordion, slider, chart and more. Core is now split into seven sets.",
