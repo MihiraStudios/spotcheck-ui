@@ -1,10 +1,15 @@
 import { Redis } from "@upstash/redis"
 
 // Private counts for Surya, kept in Upstash Redis and read with `pnpm installs`. Nothing on the
-// site shows them. Only counts are stored: no IP address, user agent or anything else about who.
+// site shows them. Only counts are stored: no IP address and no full user agent. For requests that
+// don't come from a browser, the first word of the user agent (a tool's name, such as "node" or
+// "SiteGenerator.net-LocalMirror") is counted too, so bots can be told apart from installs.
 // Without the Upstash variables (local dev, CI, previews) every function here does nothing.
 //
-// - registry:{cli|browser}        fetches of /r/{name}.json, which is what `npx shadcn add` downloads
+// - registry:{cli|bot|browser}    fetches of /r/{name}.json, which is what `npx shadcn add` downloads.
+//                                 `bot` only exists from the release that added it; before that,
+//                                 bots were counted in `cli`.
+// - registry:agents               the same fetches, per tool name (see agentName)
 // - copies:install                Copy clicks on an install command, per component
 // - copies:code                   Copy clicks on a code block, per page
 // Each also has a per-day key, `{key}:{YYYY-MM-DD}` in UTC, kept for 400 days.
@@ -32,13 +37,45 @@ export function componentFromPath(pathname: string): string | null {
   return /^\/r\/([a-z0-9-]+)\.json$/.exec(pathname)?.[1] ?? null
 }
 
-// Browsers send a user agent starting "Mozilla/". The shadcn CLI and other tools don't.
-export function fetchKind(userAgent: string | null): "browser" | "cli" {
-  return userAgent?.startsWith("Mozilla/") ? "browser" : "cli"
+// Crawlers that pretend to be a browser still name themselves somewhere in the user agent.
+const BROWSER_BOT = /bot|crawl|spider|slurp|headless|preview|scrap|archive|lighthouse/i
+
+// Tools a person uses to install a part: the shadcn CLI (it sends "node" or "shadcn"), the other
+// JavaScript runtimes and package managers, and Claude Code fetching on someone's behalf
+// ("Claude-User/..."). Seen in Vercel's request log on 15 Dec 2026.
+// The name must end there ("shadcn", "shadcn/4.0"), so "shadcn-registry-health" isn't one.
+const INSTALLER = /^(node|shadcn|bun|deno|npm|pnpm|yarn|claude-user)(?=$|[\s/(;])/i
+
+/**
+ * Who fetched a registry file. "cli" is a person installing, "browser" is a person reading the JSON,
+ * "bot" is everything else: mirrors, directory crawlers, uptime checks and scripts. Anything that
+ * isn't a known installer counts as a bot, so `cli` stays close to real installs.
+ */
+export function fetchKind(userAgent: string | null): "browser" | "cli" | "bot" {
+  const agent = userAgent?.trim() ?? ""
+  if (agent.startsWith("Mozilla/")) return BROWSER_BOT.test(agent) ? "bot" : "browser"
+  return INSTALLER.test(agent) ? "cli" : "bot"
 }
 
-export function countRegistryFetch(name: string, userAgent: string | null, now = new Date()) {
-  return bump(`registry:${fetchKind(userAgent)}`, [name], now)
+/** The tool's name: the user agent's first word without its version, or "browser" / "(none)". */
+export function agentName(userAgent: string | null): string {
+  const agent = userAgent?.trim() ?? ""
+  if (!agent) return "(none)"
+  if (agent.startsWith("Mozilla/") && !BROWSER_BOT.test(agent)) return "browser"
+  // A crawler posing as a browser: the word that gives it away ("bingbot/2.0" in "Mozilla/5.0
+  // (compatible; bingbot/2.0; ...)"). Anything else: its first word ("node", "curl/8.0").
+  const words = agent.split(/[\s;()]+/).filter(Boolean)
+  const word = agent.startsWith("Mozilla/") ? (words.find((w) => BROWSER_BOT.test(w)) ?? "") : (words[0] ?? "")
+  // Only the name, never a version or a URL; capped so a made-up user agent can't fill the hash.
+  const name = (word.split("/")[0] ?? "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40)
+  return name || "(other)"
+}
+
+export async function countRegistryFetch(name: string, userAgent: string | null, now = new Date()) {
+  await Promise.all([
+    bump(`registry:${fetchKind(userAgent)}`, [name], now),
+    bump("registry:agents", [agentName(userAgent)], now),
+  ])
 }
 
 /** The registry components named in copied text, such as an install command. */

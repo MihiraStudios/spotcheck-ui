@@ -25,7 +25,7 @@ export type FlatSpan = { span: Span; depth: number; hasChildren: boolean }
 export function flattenSpans(spans: Span[], collapsed: ReadonlySet<string> = new Set()) {
   const rows: FlatSpan[] = []
   const visit = (parent: string | undefined, depth: number) => {
-    for (const span of spans.filter((item) => item.parent === parent).toSorted((a, b) => a.start - b.start)) {
+    for (const span of spans.filter((item) => item.parent === parent).sort((a, b) => a.start - b.start)) {
       const hasChildren = spans.some((item) => item.parent === span.id)
       rows.push({ span, depth, hasChildren })
       if (hasChildren && !collapsed.has(span.id)) visit(span.id, depth + 1)

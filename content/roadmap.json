@@ -2,6 +2,7 @@
   "$comment": "The Next and Later columns of the roadmap: names only, no dates or promises about how often. The Now column is counted from the components themselves.",
   "next": [{ "name": "Spotcheck Pro" }],
   "later": [
+    { "name": "Vue and Svelte" },
     { "name": "Blocks" },
     { "name": "Templates" },
     { "name": "General 3D" },

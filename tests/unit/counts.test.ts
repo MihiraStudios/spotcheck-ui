@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  agentName,
   componentFromPath,
   copiedComponents,
   countCopy,
@@ -8,6 +9,10 @@ import {
   fetchKind,
   isCountedPage,
 } from "@/lib/counts"
+
+// User agents seen fetching /r/*.json in Vercel's request log on 15 Dec 2026.
+const CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+const BINGBOT = "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
 
 describe("install count", () => {
   it("reads the component name from a registry path", () => {
@@ -18,14 +23,57 @@ describe("install count", () => {
     expect(componentFromPath("/components/diff-review")).toBeNull()
   })
 
-  it("tells browsers from the CLI", () => {
-    expect(fetchKind("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")).toBe("browser")
-    expect(fetchKind("node")).toBe("cli")
-    expect(fetchKind(null)).toBe("cli")
-  })
-
   it("does nothing without the Upstash variables", async () => {
     await expect(countRegistryFetch("diff-review", "node")).resolves.toBeUndefined()
+  })
+})
+
+describe("fetchKind", () => {
+  it("counts the shadcn CLI and coding agents as installs", () => {
+    expect(fetchKind("node")).toBe("cli")
+    expect(fetchKind("shadcn")).toBe("cli")
+    expect(fetchKind("Claude-User (claude-code/2.1.335; +https://support.anthropic.com/)")).toBe("cli")
+  })
+
+  it("counts a person's browser as a browser", () => {
+    expect(fetchKind(CHROME)).toBe("browser")
+  })
+
+  it("counts mirrors, crawlers, health checks and scripts as bots", () => {
+    for (const agent of [
+      "SiteGenerator.net-LocalMirror/1.0",
+      "QuestStudio-Runner/1.0 (+materials)",
+      "shadcn-registry-health/1.0",
+      "21st-discovery",
+      "sh4dcn-directory-enricher (+https://sh4dcn.netlify.app)",
+      "curl/8.0",
+      "undici",
+      BINGBOT,
+      "",
+      null,
+    ]) {
+      expect(fetchKind(agent), String(agent)).toBe("bot")
+    }
+  })
+})
+
+describe("agentName", () => {
+  it("keeps only the tool's name", () => {
+    expect(agentName("SiteGenerator.net-LocalMirror/1.0")).toBe("SiteGenerator.net-LocalMirror")
+    expect(agentName("QuestStudio-Runner/1.0 (+materials)")).toBe("QuestStudio-Runner")
+    expect(agentName("node")).toBe("node")
+    expect(agentName("Claude-User (claude-code/2.1.335)")).toBe("Claude-User")
+  })
+
+  it("names browsers 'browser' and crawlers posing as browsers by their bot word", () => {
+    expect(agentName(CHROME)).toBe("browser")
+    expect(agentName(BINGBOT)).toBe("bingbot")
+  })
+
+  it("never stores more than 40 safe characters", () => {
+    expect(agentName(null)).toBe("(none)")
+    expect(agentName(`${"x".repeat(80)}<script>/1.0`)).toHaveLength(40)
+    expect(agentName("<>!/1.0")).toBe("(other)")
   })
 })
 

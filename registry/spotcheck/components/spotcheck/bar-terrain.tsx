@@ -146,7 +146,7 @@ function Field({ cols, rows, source, radius, lift, still, palette, pointer, peak
       pace.frames += 1
       if (pace.frames > PACE_SKIP_FRAMES) pace.samples.push(delta)
       if (pace.samples.length === PACE_SAMPLES) {
-        const median = pace.samples.toSorted((a, b) => a - b)[Math.floor(PACE_SAMPLES / 2)] ?? 0
+        const median = [...pace.samples].sort((a, b) => a - b)[Math.floor(PACE_SAMPLES / 2)] ?? 0
         if (median > SLOW_FRAME_SECONDS) onSlow()
         scratch.pace = { frames: PACE_SKIP_FRAMES, samples: [] }
       }

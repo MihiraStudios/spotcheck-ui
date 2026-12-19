@@ -86,8 +86,8 @@ export function SwipeReview({ items, threshold = THRESHOLD_PX, onAccept, onRejec
     <div className={cn("flex flex-col gap-3.5 font-(family-name:--f-body)", className)}>
       <div className="relative isolate grid h-75 place-items-center">
         {current ? (
-          queue
-            .toReversed()
+          [...queue]
+            .reverse()
             .map((item, reversedIndex, stack) => {
               const depth = stack.length - 1 - reversedIndex
               const top = depth === 0
