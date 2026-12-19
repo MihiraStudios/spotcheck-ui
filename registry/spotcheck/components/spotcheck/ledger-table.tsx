@@ -35,7 +35,7 @@ type LedgerTableProps<Row> = {
 export function sortRows<Row>(rows: Row[], sort: LedgerSort<Row> | undefined) {
   if (!sort) return rows
   const direction = sort.dir === "asc" ? 1 : -1
-  return rows.toSorted((a, b) => {
+  return [...rows].sort((a, b) => {
     const left = a[sort.key]
     const right = b[sort.key]
     if (left === right) return 0

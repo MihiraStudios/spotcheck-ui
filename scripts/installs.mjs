@@ -38,9 +38,17 @@ function table(columns, label) {
 
 console.log(days ? `Last ${days} day(s), counted in UTC days.\n` : "All time.\n")
 
-console.log("Downloads: cli = `npx shadcn add` and other tools, browser = someone opened the JSON.")
+console.log("Downloads: cli = someone ran `npx shadcn add` (or an agent did for them), browser = someone")
+console.log("opened the JSON, bot = mirrors, directory crawlers, uptime checks and scripts.")
 console.log("Installing one component also downloads the files it depends on.")
-table([["cli", await totals("registry:cli")], ["browser", await totals("registry:browser")]], "component")
+console.log("Before the bot column existed, bots were counted in cli, so older cli numbers are high.")
+table(
+  [["cli", await totals("registry:cli")], ["bot", await totals("registry:bot")], ["browser", await totals("registry:browser")]],
+  "component",
+)
+
+console.log("Who downloaded, by the tool's name (all files together):")
+table([["requests", await totals("registry:agents")]], "tool")
 
 console.log("Copy clicks on an install command, per component:")
 table([["copies", await totals("copies:install")]], "component")

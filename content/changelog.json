@@ -2,6 +2,58 @@
   "$comment": "One entry per release, newest first. The release job in the private repo adds entries; hand edits are fine for notes and updates.",
   "entries": [
     {
+      "date": "2026-12-18",
+      "title": "Every part builds in every React framework",
+      "summary": "Fixes so every part installs and builds in Vite, TanStack Start and React Router, not only Next.js and Astro.",
+      "items": [
+        {
+          "slug": "bar-terrain",
+          "change": "update",
+          "note": "Replaced newer array methods (ES2023) with ones every app's settings allow, so it type-checks in TanStack Start and React Router."
+        },
+        {
+          "slug": "context-budget",
+          "change": "update",
+          "note": "Removed an unused React import, so it builds in Vite and type-checks in TanStack Start."
+        },
+        {
+          "slug": "embedding-space",
+          "change": "update",
+          "note": "Replaced newer array methods (ES2023) with ones every app's settings allow, so it type-checks in TanStack Start and React Router."
+        },
+        {
+          "slug": "eval-matrix",
+          "change": "update",
+          "note": "Removed an unused React import, so it builds in Vite and type-checks in TanStack Start."
+        },
+        {
+          "slug": "ledger-table",
+          "change": "update",
+          "note": "Replaced newer array methods (ES2023) with ones every app's settings allow, so it type-checks in TanStack Start and React Router."
+        },
+        {
+          "slug": "separator",
+          "change": "update",
+          "note": "Removed an unused React import, so it builds in Vite and type-checks in TanStack Start."
+        },
+        {
+          "slug": "slider",
+          "change": "update",
+          "note": "Removed an unused React import, so it builds in Vite and type-checks in TanStack Start."
+        },
+        {
+          "slug": "swipe-review",
+          "change": "update",
+          "note": "Replaced newer array methods (ES2023) with ones every app's settings allow, so it type-checks in TanStack Start and React Router."
+        },
+        {
+          "slug": "trace-waterfall",
+          "change": "update",
+          "note": "Replaced newer array methods (ES2023) with ones every app's settings allow, so it type-checks in TanStack Start and React Router."
+        }
+      ]
+    },
+    {
       "date": "2026-12-06",
       "title": "19 core components",
       "summary": "Everyday parts other kits ship, cut in Spotcheck's style: alert, card, accordion, slider, chart and more. Core is now split into seven sets.",

@@ -66,7 +66,7 @@ const QUERIES: EmbeddingQuery[] = QUESTIONS.map(({ label, cluster }, index) => {
   const reach = Math.hypot(...center)
   const position = center.map((axis) => axis + (axis / reach) * QUERY_OFFSET) as EmbeddingVector
   const neighbours = POINTS.map((point) => ({ id: point.id, score: 1 - distance(point.position, position) / SCALE }))
-    .toSorted((a, b) => b.score - a.score)
+    .sort((a, b) => b.score - a.score)
     .slice(0, NEIGHBOURS)
   return { id: `query-${index}`, label, position, neighbours }
 })
