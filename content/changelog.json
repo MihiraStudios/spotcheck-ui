@@ -2,6 +2,18 @@
   "$comment": "One entry per release, newest first. The release job in the private repo adds entries; hand edits are fine for notes and updates.",
   "entries": [
     {
+      "date": "2026-12-24",
+      "title": "Hold Button fills and stays confirmed",
+      "summary": "Hold Button shows its fill while you hold, and stays confirmed when you let go.",
+      "items": [
+        {
+          "slug": "hold-button",
+          "change": "update",
+          "note": "The fill now shows while you hold, and letting go no longer resets the confirmed button."
+        }
+      ]
+    },
+    {
       "date": "2026-12-18",
       "title": "Every part builds in every React framework",
       "summary": "Fixes so every part installs and builds in Vite, TanStack Start and React Router, not only Next.js and Astro.",
