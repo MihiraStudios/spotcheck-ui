@@ -119,7 +119,8 @@ export function PageMotion() {
     <div
       ref={progress}
       aria-hidden
-      className="bg-accent-ink pointer-events-none fixed inset-x-0 top-14 z-50 h-0.5 origin-left scale-x-0 motion-reduce:hidden"
+      data-testid="scroll-line"
+      className="bg-accent-ink pointer-events-none fixed inset-x-0 top-14 z-50 h-0.5 origin-left [transform:scaleX(0)] motion-reduce:hidden"
     />
   )
 }
