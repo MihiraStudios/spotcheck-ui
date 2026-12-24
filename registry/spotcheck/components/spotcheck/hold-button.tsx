@@ -29,6 +29,8 @@ export function HoldButton({
   const fill = React.useRef<HTMLSpanElement>(null)
   const frame = React.useRef(0)
   const heldKey = React.useRef<string | null>(null)
+  // Letting go of the pointer after a full hold fires a click. That click must not reset the button.
+  const ignoreClick = React.useRef(false)
 
   const paint = (progress: number) => {
     if (fill.current) fill.current.style.transform = `scaleX(${progress})`
@@ -43,6 +45,7 @@ export function HoldButton({
       if (progress < 1) {
         frame.current = requestAnimationFrame(step)
       } else {
+        ignoreClick.current = heldKey.current === null
         setConfirmed(true)
         onConfirm?.()
       }
@@ -56,6 +59,11 @@ export function HoldButton({
     if (!confirmed) paint(0)
   }
 
+  const click = () => {
+    if (ignoreClick.current) ignoreClick.current = false
+    else if (confirmed && heldKey.current === null) reset()
+  }
+
   const reset = () => {
     setConfirmed(false)
     paint(0)
@@ -67,12 +75,15 @@ export function HoldButton({
     <button
       type="button"
       className={buttonClass("outline", cn("overflow-hidden", confirmed && "text-on-accent", className))}
-      onPointerDown={start}
+      onPointerDown={() => {
+        ignoreClick.current = false
+        start()
+      }}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
       onBlur={stop}
-      onClick={() => confirmed && heldKey.current === null && reset()}
+      onClick={click}
       onKeyDown={(event) => {
         if (!HOLD_KEYS.includes(event.key)) return
         event.preventDefault()
@@ -82,7 +93,9 @@ export function HoldButton({
         start()
       }}
       onKeyUp={(event) => {
-        if (event.key === heldKey.current) stop()
+        if (event.key !== heldKey.current) return
+        event.preventDefault() // Firefox clicks the button when Space comes up
+        stop()
       }}
       {...props}
     >
@@ -90,7 +103,7 @@ export function HoldButton({
         ref={fill}
         aria-hidden
         data-part="fill"
-        className="bg-bad absolute inset-0 origin-left scale-x-0"
+        className="bg-bad absolute inset-0 origin-left [transform:scaleX(0)]"
       />
       <span className="relative">{confirmed ? confirmedLabel : children}</span>
       <span role="status" className="sr-only">
