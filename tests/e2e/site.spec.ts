@@ -87,7 +87,7 @@ test("component page has everything the template promises", async ({ page }) => 
   await expect(props.getByText("Distance between detents.")).toBeVisible()
   await expect(page.getByRole("region", { name: "Keyboard" }).getByText("Jump to the maximum")).toBeVisible()
   await expect(page.getByRole("region", { name: "Reduced motion" })).toContainText("jumps straight to its step")
-  await expect(page).toHaveTitle("Detent Slider · Spotcheck UI")
+  await expect(page).toHaveTitle("Detent Slider: React component for shadcn · Spotcheck UI")
 })
 
 test("install command copies", async ({ page, context, browserName }) => {
@@ -320,7 +320,7 @@ test.describe("search engines and share cards", () => {
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
     const image = await page.locator('meta[property="og:image"]').getAttribute("content")
     const response = await request.get(new URL(image ?? "", page.url()).pathname)
-    expect(response.headers()["content-type"]).toBe("image/jpeg")
+    expect(response.headers()["content-type"]).toBe("image/png")
   })
 
   test("the tab icon and the iPhone home screen icon load", async ({ page, request }) => {

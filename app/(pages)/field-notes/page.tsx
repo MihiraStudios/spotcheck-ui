@@ -4,11 +4,15 @@ import Link from "next/link"
 import { PageTitle } from "@/components/site/page-title"
 import { getFieldNotes } from "@/lib/catalog"
 import { formatNoteDate } from "@/lib/field-notes"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Field notes",
-  description: "Notes on how the components were made, and why.",
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Field notes: how the components were made",
+  description: "Short articles on how Spotcheck UI components for React were built, and why: streaming AI responses, review interfaces and more.",
+  path: "/field-notes",
+  shareTitle: "Field notes",
+  shareDescription: "Notes on how the components were made, and why.",
+})
 
 export default function FieldNotesPage() {
   return (
