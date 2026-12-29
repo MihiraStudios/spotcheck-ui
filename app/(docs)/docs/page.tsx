@@ -4,11 +4,15 @@ import Link from "next/link"
 import { InstallCommand } from "@/components/site/install-command"
 import { PageTitle } from "@/components/site/page-title"
 import { getGuides } from "@/lib/catalog"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Docs",
-  description: "How Spotcheck UI works, and how to add your first component.",
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Docs: install and theme React components for shadcn/ui",
+  description: "How Spotcheck UI works, and how to add your first component to a React and shadcn/ui project with one command.",
+  path: "/docs",
+  shareTitle: "Docs",
+  shareDescription: "How Spotcheck UI works, and how to add your first component.",
+})
 
 const STEPS = [
   { no: "01", text: "Run one command. It uses the shadcn CLI you already have." },

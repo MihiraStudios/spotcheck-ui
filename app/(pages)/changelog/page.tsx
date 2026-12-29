@@ -5,11 +5,13 @@ import { PageTitle } from "@/components/site/page-title"
 import { getComponents } from "@/lib/catalog"
 import { CHANGE_LABEL, CHANGELOG } from "@/lib/changelog"
 import { formatNoteDate } from "@/lib/field-notes"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Changelog",
   description: "Every Spotcheck UI release, newest first: new parts, updates and reworks.",
-}
+  path: "/changelog",
+})
 
 export default function ChangelogPage() {
   const parts = new Map(getComponents().map(({ slug, page }) => [slug, page.data]))

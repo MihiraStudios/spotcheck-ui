@@ -5,10 +5,12 @@ import type { ReactNode } from "react"
 
 import { Demo } from "@/components/site/demos"
 import { InstallCommand } from "@/components/site/install-command"
+import { JsonLd } from "@/components/site/json-ld"
 import { mdxComponents } from "@/components/site/mdx"
 import { Breadcrumb } from "@/components/site/page-title"
 import { ScrollToCurrent } from "@/components/site/scroll-to-current"
 import { GROUPS, getComponents, getProps, getRegistryItem } from "@/lib/catalog"
+import { componentJsonLd, componentLastModified, componentSearchDescription, componentSearchTitle, pageMetadata } from "@/lib/seo"
 import { Tag } from "@/registry/spotcheck/components/spotcheck/tag"
 
 type Params = { params: Promise<{ slug: string }> }
@@ -21,7 +23,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params
   const entry = getComponents().find((component) => component.slug === slug)
   if (!entry) return {}
-  return { title: entry.page.data.title, description: entry.page.data.description }
+  const { title, description } = entry.page.data
+  return pageMetadata({
+    title: componentSearchTitle(entry.page.data),
+    description: componentSearchDescription(entry.page.data),
+    path: `/components/${slug}`,
+    shareTitle: title,
+    shareDescription: description,
+  })
 }
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
@@ -61,6 +70,13 @@ export default async function ComponentPage({ params }: Params) {
 
   return (
     <div className="flex items-stretch">
+      <JsonLd
+        data={componentJsonLd({
+          ...page.data,
+          slug,
+          modified: componentLastModified(slug, page.data.released),
+        })}
+      />
       <nav aria-label={`${group?.name} components`} className="border-ink hidden w-60 flex-none border-r-(length:--rule) lg:block">
         {/* The list scrolls on its own, one screen tall, so a long group never stretches a short page.
             Its scrollbar stays hidden until the pointer is over the list, then shows as a faint line. */}

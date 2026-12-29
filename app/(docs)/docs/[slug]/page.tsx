@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { mdxComponents } from "@/components/site/mdx"
 import { PageTitle } from "@/components/site/page-title"
 import { getGuides } from "@/lib/catalog"
+import { guideSearchDescription, guideSearchTitle, pageMetadata } from "@/lib/seo"
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -15,7 +16,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params
   const entry = getGuides().find((guide) => guide.slug === slug)
   if (!entry) return {}
-  return { title: entry.page.data.title, description: entry.page.data.description }
+  const { title, description } = entry.page.data
+  return pageMetadata({
+    title: guideSearchTitle(slug, title),
+    description: guideSearchDescription(slug, description),
+    path: `/docs/${slug}`,
+    shareTitle: title,
+    shareDescription: description,
+  })
 }
 
 export default async function GuidePage({ params }: Params) {
