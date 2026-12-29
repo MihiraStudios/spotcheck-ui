@@ -3,11 +3,13 @@ import Link from "next/link"
 
 import { PageTitle } from "@/components/site/page-title"
 import { repoUrl } from "@/lib/site"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Support",
   description: "Report a bug, ask a question or read the docs.",
-}
+  path: "/support",
+})
 
 const CARD = "border-ink flex min-h-72 flex-col justify-between gap-8 border-b-(length:--rule) p-5 md:border-r-(length:--rule) md:last:border-r-0 md:p-6"
 const CARD_LINK = "hover:bg-accent-ink hover:text-on-accent group"

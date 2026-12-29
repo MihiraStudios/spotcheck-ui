@@ -2,11 +2,15 @@ import type { Metadata } from "next"
 
 import { PageTitle } from "@/components/site/page-title"
 import { COMPARISONS } from "@/lib/compare"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Compare",
-  description: "Where Spotcheck UI fits among other React component libraries.",
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Compare: Spotcheck UI and other React component libraries",
+  description: "How Spotcheck UI compares with shadcn/ui, AI Elements, assistant-ui, Magic UI and Cult UI: what each one is for, and what Spotcheck adds beside it.",
+  path: "/compare",
+  shareTitle: "Compare",
+  shareDescription: "Where Spotcheck UI fits among other React component libraries.",
+})
 
 export default function ComparePage() {
   return (

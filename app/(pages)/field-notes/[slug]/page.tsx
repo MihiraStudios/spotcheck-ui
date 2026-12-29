@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { JsonLd } from "@/components/site/json-ld"
 import { mdxComponents } from "@/components/site/mdx"
 import { PageTitle } from "@/components/site/page-title"
 import { getFieldNotes } from "@/lib/catalog"
 import { formatNoteDate } from "@/lib/field-notes"
+import { fieldNoteJsonLd, pageMetadata } from "@/lib/seo"
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -16,7 +18,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params
   const entry = getFieldNotes().find((note) => note.slug === slug)
   if (!entry) return {}
-  return { title: entry.page.data.title, description: entry.page.data.description }
+  const { title, description, date } = entry.page.data
+  return pageMetadata({ title, description, path: `/field-notes/${slug}`, type: "article", publishedTime: date })
 }
 
 export default async function FieldNotePage({ params }: Params) {
@@ -28,6 +31,7 @@ export default async function FieldNotePage({ params }: Params) {
 
   return (
     <article>
+      <JsonLd data={fieldNoteJsonLd({ ...entry.page.data, slug })} />
       <PageTitle trail={[{ label: "Field notes", href: "/field-notes" }, { label: entry.page.data.title }]} title={entry.page.data.title}>
         {entry.page.data.description}
       </PageTitle>

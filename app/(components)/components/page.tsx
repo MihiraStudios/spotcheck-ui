@@ -6,14 +6,18 @@ import { Breadcrumb } from "@/components/site/page-title"
 import { GroupJumpMenu } from "@/components/site/group-jump-menu"
 import { PartPreview } from "@/components/site/part-preview"
 import { CORE_SUBGROUPS, GROUPS, getComponents } from "@/lib/catalog"
+import { pageMetadata } from "@/lib/seo"
 
 const GROUP_LINK =
   "border-ink hover:bg-accent-ink hover:text-on-accent flex min-h-11 flex-none items-center gap-1.5 border-r-(length:--rule) px-3.5 font-(family-name:--f-mono) text-xs tracking-[.08em] uppercase"
 
-export const metadata: Metadata = {
-  title: "Components",
-  description: "Every Spotcheck component, with its group and motion engine.",
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Components: free React components for shadcn/ui",
+  description: "Every Spotcheck UI component: AI review interfaces, core primitives, springs, motion, timelines and WebGL. Free React components for shadcn/ui and Tailwind CSS, each with its motion engine.",
+  path: "/components",
+  shareTitle: "Components",
+  shareDescription: "Every Spotcheck component, with its group and motion engine.",
+})
 
 export default function ComponentsPage() {
   const components = getComponents()

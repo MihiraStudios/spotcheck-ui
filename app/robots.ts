@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next"
 
-import { siteUrl } from "@/lib/site"
+import { absoluteUrl, isPreviewDeployment } from "@/lib/seo"
 
 export default function robots(): MetadataRoute.Robots {
-  // Preview deployments stay out of search results, so only production gets indexed.
-  if (process.env.VERCEL_ENV === "preview") return { rules: { userAgent: "*", disallow: "/" } }
-  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${siteUrl}/sitemap.xml` }
+  // Preview builds stay out of search results, on any host (see isPreviewDeployment).
+  if (isPreviewDeployment()) return { rules: { userAgent: "*", disallow: "/" } }
+  return { rules: { userAgent: "*", allow: "/" }, sitemap: absoluteUrl("/sitemap.xml") }
 }
