@@ -32,14 +32,20 @@ export default async function FieldNotePage({ params }: Params) {
   return (
     <article>
       <JsonLd data={fieldNoteJsonLd({ ...entry.page.data, slug })} />
-      <PageTitle trail={[{ label: "Field notes", href: "/field-notes" }, { label: entry.page.data.title }]} title={entry.page.data.title}>
+      <PageTitle
+        trail={[{ label: "Field notes", href: "/field-notes" }, { label: entry.page.data.title }]}
+        title={entry.page.data.title}
+        centered
+      >
         {entry.page.data.description}
       </PageTitle>
-      <div className="min-w-0 px-4 py-6 md:px-8">
-        <p className="spotcheck-label mb-5">
-          {entry.no} · <time dateTime={entry.page.data.date}>{formatNoteDate(entry.page.data.date)}</time>
-        </p>
-        <Body components={mdxComponents} />
+      <div className="px-4 py-6 md:px-8">
+        <div className="mx-auto max-w-[68ch] min-w-0">
+          <p className="spotcheck-label mb-5 text-center">
+            {entry.no} · <time dateTime={entry.page.data.date}>{formatNoteDate(entry.page.data.date)}</time>
+          </p>
+          <Body components={mdxComponents} />
+        </div>
       </div>
     </article>
   )
