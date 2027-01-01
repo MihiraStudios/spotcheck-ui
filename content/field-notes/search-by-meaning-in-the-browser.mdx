@@ -1,0 +1,137 @@
+---
+title: Search by meaning, in the browser
+description: A small model can match a question to the right help article without a server or an API key. What it downloads, how fast it is, and where it goes wrong.
+date: 2027-01-01
+order: 4
+---
+
+Someone types "my card expired" into a help centre. The article they need is called "Update the card
+we charge each month". Someone else types "add a colleague", and theirs is "Invite a teammate to your
+workspace", which shares no useful word with the question.
+
+An embedding model handles both. It turns a text into a list of numbers, a vector, so that texts with
+similar meanings get similar vectors. That usually means calling an API, but a small model also runs
+in the visitor's browser with
+[Transformers.js](https://huggingface.co/docs/transformers.js). I built a small search to see how
+well that works.
+
+## The model, in a worker
+
+The model is `all-MiniLM-L6-v2`, which gives 384 numbers per text. It runs in a web worker, so the
+page keeps scrolling while it thinks:
+
+```ts
+// embed-worker.ts
+import { pipeline } from "@huggingface/transformers"
+
+const model = pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" })
+
+self.onmessage = async ({ data: { id, texts } }: MessageEvent<{ id: number; texts: string[] }>) => {
+  try {
+    const embed = await model
+    const output = await embed(texts, { pooling: "mean", normalize: true })
+    self.postMessage({ id, vectors: output.tolist() })
+  } catch (error) {
+    self.postMessage({ id, error: String(error) })
+  }
+}
+```
+
+`q8` picks the version with one byte per weight. `pooling` averages the numbers for each piece of a
+word into one vector per text, and `normalize` makes every vector the same length.
+
+The page sends texts and waits for the reply with the same id. The worker starts on the first call,
+so nobody downloads a model they don't use:
+
+```ts
+// embed.ts
+let worker: Worker | undefined
+let lastId = 0
+
+export function embed(texts: string[]) {
+  const target = (worker ??= new Worker(new URL("./embed-worker.ts", import.meta.url), { type: "module" }))
+  const id = ++lastId
+  return new Promise<number[][]>((resolve, reject) => {
+    target.addEventListener("message", function onReply({ data }) {
+      if (data.id !== id) return
+      target.removeEventListener("message", onReply)
+      if (data.error) reject(new Error(data.error))
+      else resolve(data.vectors)
+    })
+    target.postMessage({ id, texts })
+  })
+}
+```
+
+In Next.js 16, Turbopack also bundled this worker for the server and choked on the library's Node
+build. Pointing `@huggingface/transformers` at its `dist/transformers.web.js` file, under
+`turbopack.resolveAlias` in `next.config`, fixed it.
+
+## The search
+
+With vectors of the same length, similarity is one multiply-and-add over the two lists. It comes out
+near 1 for the same meaning and near 0 for unrelated texts:
+
+```ts
+type Article = { title: string; vector: number[] }
+
+const similarity = (a: number[], b: number[]) => a.reduce((sum, value, i) => sum + value * b[i], 0)
+
+export async function search(question: string, articles: Article[]) {
+  const [vector] = await embed([question])
+  return articles
+    .map((article) => ({ ...article, score: similarity(vector, article.vector) }))
+    .sort((a, b) => b.score - a.score)
+}
+```
+
+I gave it eight help article titles. These are the top results:
+
+| Question | Best match | Score |
+| --- | --- | --- |
+| I want a refund | Return an item and get your money back | 0.60 |
+| my card expired | Update the card we charge each month | 0.55 |
+| add a colleague | Invite a teammate to your workspace | 0.54 |
+| receipt for taxes | Download an invoice for your accountant | 0.49 |
+| I can't log in | Reset a forgotten password | 0.39 |
+
+## What it costs
+
+The first question downloads about 29 MB: 23 MB of model, and 5.5 MB of the WebAssembly that runs it.
+The browser keeps both, so later visits skip the download. On my Mac the first answer took 2.5
+seconds, download included, and each one after that about 4 milliseconds. A phone on mobile data will
+wait much longer the first time, so show the progress and keep a plain search working meanwhile.
+
+There's no API key and no bill per question, and the question never leaves the browser.
+
+The articles don't change per visitor, so embed them once at build time and ship the vectors. Use the
+same model and the same `dtype` there: vectors from two different models can't be compared.
+
+## Where it goes wrong
+
+**It ignores "not".** "Refunds are allowed" and "Refunds are not allowed" score 0.95. "Refunds are
+allowed" and "You can get your money back" score 0.57. The model measures what a text is about, not
+what it claims.
+
+**It can't tell codes apart.** "Invoice 4471" and "Invoice 4472" score 0.97. For order numbers and
+error codes, use a normal text search.
+
+**It misses vague questions.** "Where is my parcel?" finds "Track a parcel that hasn't arrived" at
+0.58. "Where is my stuff?" puts "Close your account and delete your data" first, at 0.27. A low top
+score is a hint to say "no good match" instead of showing it.
+
+**It stops reading.** The model takes 512 tokens and drops the rest without a warning. I added a line
+about refunds to the end of a 460-word text, and the vector didn't change at all. Split long articles
+into sections and embed each one.
+
+## What's left
+
+This suits a help centre, a docs site or someone's own notes: up to a few thousand short texts, in
+English, where a private search is worth a 29 MB download. For anything bigger, embed on a
+server.
+
+Scores are easier to judge when you can see what came second.
+[Embedding Space](/components/embedding-space) draws the texts as a cloud, with lines from a question
+to its closest matches. You pass it the positions and scores, and it draws them.
+
+<InstallCommand name="embedding-space" />
